@@ -79,9 +79,10 @@ public static class AuthEndpoints
         var refreshToken = tokenService.CreateRefreshToken();
         var refreshExpiresAt = DateTime.UtcNow.AddDays(jwtSettings.Value.RefreshTokenDays);
 
+        //Only the hash is stored; the real token goes to the client and nowhere else.
         applicationDbContext.RefreshTokens.Add(new RefreshToken
         {
-            Token = refreshToken,
+            Token = RefreshTokenHasher.Hash(refreshToken),
             UserId = user.Id,
             Created = DateTime.UtcNow,
             Expires = refreshExpiresAt
@@ -115,7 +116,14 @@ public static class AuthEndpoints
         ApplicationDbContext applicationDbContext,UserManager<ApplicationUser> userManager,
         ITokenService tokenService,IOptions<JwtSettings> jwtSettings)
     {
-        var existing = await applicationDbContext.RefreshTokens.FirstOrDefaultAsync(t => t.Token == request.RefreshToken);
+        if(string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
+            return Results.Unauthorized();
+        }
+
+        //Tokens are stored as hashes, so hash what the client sent and compare.
+        var tokenHash = RefreshTokenHasher.Hash(request.RefreshToken);
+        var existing = await applicationDbContext.RefreshTokens.FirstOrDefaultAsync(t => t.Token == tokenHash);
 
         //Token we have never seen - reject.
         if(existing is null)
@@ -145,11 +153,11 @@ public static class AuthEndpoints
         var refreshExpiresAt = DateTime.UtcNow.AddDays(jwtSettings.Value.RefreshTokenDays);
 
         existing.Revoked = DateTime.UtcNow;
-        existing.ReplacedByToken = newRefreshToken;
+        existing.ReplacedByToken = RefreshTokenHasher.Hash(newRefreshToken);
 
         applicationDbContext.RefreshTokens.Add(new RefreshToken
         {
-            Token = newRefreshToken,
+            Token = RefreshTokenHasher.Hash(newRefreshToken),
             UserId = user.Id,
             Created = DateTime.UtcNow,
             Expires = refreshExpiresAt
@@ -167,8 +175,14 @@ public static class AuthEndpoints
 
     private static async Task<IResult> RevokeAsync(RevokeRequest request,ApplicationDbContext applicationDbContext)
     {
+        if(string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
+            return Results.NotFound("Token not found or already inactive.");
+        }
+
+        var tokenHash = RefreshTokenHasher.Hash(request.RefreshToken);
         var token = await applicationDbContext.RefreshTokens
-            .FirstOrDefaultAsync(t => t.Token == request.RefreshToken);
+            .FirstOrDefaultAsync(t => t.Token == tokenHash);
 
         if(token is null||!token.IsActive)
         {
