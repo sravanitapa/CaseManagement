@@ -11,6 +11,7 @@ using CaseManagement.Infrastructure.Identity.Entities;
 using CaseManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using CaseManagement.Api.ExceptionHandling;
 
@@ -26,9 +27,13 @@ builder.AddNpgsqlDbContext<ApplicationDbContext>("casesdb");
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 
-//Read the "JwtSettings" section into  a strongly-typed object.
-builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
-var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()!;
+//Read the "JwtSettings" section into a strongly-typed object and validate it.
+//ValidateOnStart makes a missing, short or demo signing key stop the app at
+//startup, instead of failing (or worse, running weakly) later.
+builder.Services.AddSingleton<IValidateOptions<JwtSettings>, JwtSettingsValidator>();
+builder.Services.AddOptions<JwtSettings>()
+    .Bind(builder.Configuration.GetSection(JwtSettings.SectionName))
+    .ValidateOnStart();
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
@@ -40,8 +45,14 @@ builder.Services
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
         options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
     })
-    .AddJwtBearer(options =>
+    .AddJwtBearer();
+
+//Configure token validation from the validated JwtSettings (not from raw configuration).
+builder.Services
+    .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtSettings>>((options, jwtOptions) =>
     {
+        var jwtSettings = jwtOptions.Value;
         //Keep the claim names exactly as they appear in the token(no surprise remapping).
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
