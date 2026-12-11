@@ -1,16 +1,18 @@
 # Case Management API
 
-## CI
+#[![CI](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml/badge.svg)]
+(https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml)
 
-An ASP.NET Core Web API built with Clean Architecture, featuring JWT authentication with refresh token rotation, role-based authorization, and case notes.
+An ASP.NET Core Web API built with Clean Architecture, featuring JWT authentication with refresh token rotation,
+role-based authorization, and case notes.
 
-## Clean Architecture
+![Clean Architecture](docs/architecture.png)
 
-Who is this for?
-Developers who want a real-world reference for Clean Architecture in .NET
-Teams building case-tracking or workflow systems (legal, forensic, support)
-Anyone who needs a starter project with authentication, tests, and Docker already in place
+## Who is this for?
 
+- Developers who want a real-world reference for Clean Architecture in .NET
+- Teams building case-tracking or workflow systems (legal, forensic, support)
+- Anyone who needs a starter project with authentication, tests, and Docker already in place
 
 ## Features
 
@@ -35,16 +37,17 @@ git clone https://github.com/sravanitapa/CaseManagement.git
 cd CaseManagement
 docker compose up --build
 ```
-API: http://localhost:8080 · Interactive docs: http://localhost:8080/scalar/v1
+- API: http://localhost:8080
+- Interactive docs: http://localhost:8080/scalar/v1
 
 ### Run with .NET Aspire
 Set `CaseManagement.AppHost` as the startup project (Docker must be running).
 
-## Prerequisites
+### Prerequisites
 
 - .NET SDK 10.0 or later
 - Docker Desktop 
-- Visual Studio 2022/2026(optional)
+- Visual Studio 2022/2026 (optional)
 
 ## Demo credentials (Development only)
 On first start in the Development environment, the app creates a default admin:
@@ -57,29 +60,28 @@ These are **demo credentials for local use only**. They are created only when `A
 
 ## API overview
 
-Method	 Route  	                Access
------------------------------------------------------------------------
-POST  | /api/auth/register        | Anyone                             | 
-POST  | /api/auth/login           | Anyone                             | 
-POST  | /api/auth/refresh         | Anyone with a valid refresh token  | 
-POST  | /api/auth/revoke          | Anyone with a valid refresh token  |
-POST  | /api/auth/add-role        | Admin                              |
-GET   | /cases                    | Authenticated                      |
-GET   | /cases/{id}               | Authenticated                      |    
-GET   | /cases/{id}/notes         | Authenticated                      |
-POST  | /cases                    | Admin                              |
-PUT   | /cases/{id}               | Admin                              |
-POST  | /cases/{id}/CloseCaseAsync| Admin                              |
-DELETE| /cases/{id}               | Admin                              |
-POST  | /cases/{id}/notes         | Admin                              |
------------------------------------------------------------------------                                                                            
+| Method | Route | Access |
+|--------|-------|--------|
+| POST | `/api/auth/register` | Anyone |
+| POST | `/api/auth/login` | Anyone |
+| POST | `/api/auth/refresh` | Anyone with a valid refresh token |
+| POST | `/api/auth/revoke` | Anyone with a valid refresh token |
+| POST | `/api/auth/add-role` | Admin |
+| GET | `/cases` | Authenticated |
+| GET | `/cases/{id}` | Authenticated |
+| GET | `/cases/{id}/notes` | Authenticated |
+| POST | `/cases` | Admin |
+| PUT | `/cases/{id}` | Admin |
+| POST | `/cases/{id}/CloseCaseAsync` | Admin |
+| DELETE | `/cases/{id}` | Admin |
+| POST | `/cases/{id}/notes` | Admin |
 
-Full details are in the OpenAPI spec: docs/openapi.json
+Full details are in the OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)                                                                           
 
 ## Try the API
-Interactive docs: run the API in Development and open /scalar/v1
-Postman: import docs/CaseManagement.postman_collection.json, run Login first (it stores the JWT automatically), 
-then call any case endpoint
+
+- **Interactive docs:** run the API in Development and open `/scalar/v1`
+- **Postman:** import `docs/CaseManagement.postman_collection.json`, run **Login** first (it stores the JWT automatically), then call any case endpoint
 
 ## Project Structure
 
@@ -116,9 +118,6 @@ CaseManagement
 - Logging with Serilog
 - Caching
 - Azure deployment
-
-## Architecture
-![Clean Architecture](docs/architecture.png)
 
 ## License
 
