@@ -1,7 +1,6 @@
 # Case Management API
 
-#[![CI](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml/badge.svg)]
-(https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml)
+[![CI](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml/badge.svg)](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml)
 
 An ASP.NET Core Web API built with Clean Architecture, featuring JWT authentication with refresh token rotation,
 role-based authorization, and case notes.
