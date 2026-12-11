@@ -1,61 +1,52 @@
 # Case Management API
 
-A sample Case Management API built using ASP.NET Core and Clean Architecture principles.
+[![CI](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml/badge.svg)](https://github.com/sravanitapa/CaseManagement/actions/workflows/ci.yml)
 
-## Overview
+An ASP.NET Core Web API built with Clean Architecture, featuring JWT authentication with refresh token rotation,
+role-based authorization, and case notes.
 
-This project demonstrates how to build a scalable, maintainable, and testable Web API using modern .NET development practices.
+![Clean Architecture](docs/architecture.png)
+
+## Who is this for?
+
+- Developers who want a real-world reference for Clean Architecture in .NET
+- Teams building case-tracking or workflow systems (legal, forensic, support)
+- Anyone who needs a starter project with authentication, tests, and Docker already in place
 
 ## Features
 
-- Clean Architecture
-- ASP.NET Core Web API
+- Clean Architecture: Domain, Application, Infrastructure, and Api layers
+- Case management: create, update, list, view, delete, and close cases
+- Case notes: add and read notes on a case
+- JWT authentication with refresh token rotation (refresh tokens are stored hashed)
+- Role-based authorization (Admin / User)
+- Startup validation of JWT settings, so a missing or weak signing key stops the app
 - Entity Framework Core with PostgreSQL
-- JWT Authentication with refresh token rotation
-- Role-based Authorization
-- Docker & Docker Compose
-- Dependency Injection
-- Global Exception Handling
-- RESTful APIs
-- Swagger / OpenAPI
-- Unit Testing
-- Case notes: one-to-many notes per case (`POST/GET /cases/{id}/notes`)
+- .NET Aspire orchestration with health checks and OpenTelemetry
+- Global exception handling with ProblemDetails responses
+- FluentValidation for request validation
+- OpenAPI spec with Scalar interactive docs
+- Docker and Docker Compose support
+- Unit and integration tests (xUnit)
 
-## Project Structure
+## Quick start
 
-```
-CaseManagement
-│
-├── src
-│   ├── CaseManagement.Api
-│   ├── CaseManagement.Application
-│   ├── CaseManagement.Domain
-│   ├── CaseManagement.Infrastructure
-│   └── ...
-│
-├── tests
-│   └── CaseManagement.Api.Tests
-│   └── CaseManagement.Domain.Tests
-|        
-└── CaseManagement.sln
-```
-
-## Prerequisites
-
-- .NET SDK 10.0 or later
-- Docker Desktop (for containerized run)
-- Visual Studio 2022/2026
-
-## Getting Started
-
-### Run with Docker (recommended)
 ```bash
+git clone https://github.com/sravanitapa/CaseManagement.git
+cd CaseManagement
 docker compose up --build
 ```
-API: http://localhost:8080 · Interactive docs: http://localhost:8080/scalar/v1
+- API: http://localhost:8080
+- Interactive docs: http://localhost:8080/scalar/v1
 
 ### Run with .NET Aspire
 Set `CaseManagement.AppHost` as the startup project (Docker must be running).
+
+### Prerequisites
+
+- .NET SDK 10.0 or later
+- Docker Desktop 
+- Visual Studio 2022/2026 (optional)
 
 ## Demo credentials (Development only)
 On first start in the Development environment, the app creates a default admin:
@@ -66,26 +57,67 @@ On first start in the Development environment, the app creates a default admin:
 
 These are **demo credentials for local use only**. They are created only when `ASPNETCORE_ENVIRONMENT=Development`. Change the JWT key and remove the seeded admin before any real deployment.
 
+## API overview
+
+| Method | Route | Access |
+|--------|-------|--------|
+| POST | `/api/auth/register` | Anyone |
+| POST | `/api/auth/login` | Anyone |
+| POST | `/api/auth/refresh` | Anyone with a valid refresh token |
+| POST | `/api/auth/revoke` | Anyone with a valid refresh token |
+| POST | `/api/auth/add-role` | Admin |
+| GET | `/cases` | Authenticated |
+| GET | `/cases/{id}` | Authenticated |
+| GET | `/cases/{id}/notes` | Authenticated |
+| POST | `/cases` | Admin |
+| PUT | `/cases/{id}` | Admin |
+| POST | `/cases/{id}/CloseCaseAsync` | Admin |
+| DELETE | `/cases/{id}` | Admin |
+| POST | `/cases/{id}/notes` | Admin |
+
+Full details are in the OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)                                                                           
+
+## Try the API
+
+- **Interactive docs:** run the API in Development and open `/scalar/v1`
+- **Postman:** import `docs/CaseManagement.postman_collection.json`, run **Login** first (it stores the JWT automatically), then call any case endpoint
+
+## Project Structure
+
+```
+CaseManagement
+├── aspire
+│   ├── CaseManagement.AppHost
+│   └── CaseManagement.ServiceDefaults
+├── src
+│   ├── CaseManagement.Api              # Endpoints, auth setup, exception handling
+│   ├── CaseManagement.Application      # Commands, queries, validators, dispatcher
+│   ├── CaseManagement.Domain           # Entities and business rules
+│   └── CaseManagement.Infrastructure   # EF Core, Identity, token service, migrations
+├── tests
+│   ├── CaseManagement.Api.Tests
+│   ├── CaseManagement.Application.Tests
+│   └── CaseManagement.Domain.Tests
+├── docs
+├── Dockerfile
+├── docker-compose.yml
+└── CaseManagement.slnx
+```
+
 ## Technologies Used
 
-- ASP.NET Core, Entity Framework Core, PostgreSQL, .NET Aspire
-- JWT Authentication + Refresh Tokens
+- ASP.NET Core (Minimal APIs), Entity Framework Core, PostgreSQL, .NET Aspire
+- ASP.NET Identity, JWT, FluentValidation
 - Docker, OpenAPI + Scalar, xUnit
 
 ## Future Enhancements
 
-- Azure Deployment
+- Evidence tracking per case
+- Login lockout and rate limiting
 - Logging with Serilog
 - Caching
-
-## Architecture
-![Clean Architecture](docs/architecture.png)
-
-## Try the API
-- OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)
-- Postman: import `docs/CaseManagement.postman_collection.json`, run **Login** first (it stores the JWT automatically), then call any case endpoint.
-- Interactive docs: run the API in Development and open `/scalar/v1`.
+- Azure deployment
 
 ## License
 
-This project is intended for learning and demonstration purposes.
+License terms will be added before release.
