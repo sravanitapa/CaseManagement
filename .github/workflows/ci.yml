@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, sell-ready ]
   pull_request:
     branches: [ main ]
 
