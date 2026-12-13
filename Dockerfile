@@ -14,10 +14,9 @@ COPY aspire/CaseManagement.ServiceDefaults/CaseManagement.ServiceDefaults.csproj
 
 RUN dotnet restore src/CaseManagement.Api/CaseManagement.Api.csproj
 
-# Copy everything else and build
+# Copy everything else
 COPY . .
 WORKDIR /src/src/CaseManagement.Api
-RUN dotnet build CaseManagement.Api.csproj -c Release -o /app/build
 
 # ----- Publish stage -----
 FROM build AS publish
@@ -30,4 +29,6 @@ WORKDIR /app
 
 # Copy the build output from the build stage
 COPY --from=publish /app/publish .
+
+USER $APP_UID
 ENTRYPOINT ["dotnet","CaseManagement.Api.dll"]
