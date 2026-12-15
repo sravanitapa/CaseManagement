@@ -10,6 +10,7 @@ using CaseManagement.Application.Cases.Queries.GetCaseNotes;
 using CaseManagement.Application.Cases.Queries.List;
 using CaseManagement.Infrastructure.Identity.Entities;
 using CaseManagement.Application.Common.Messaging;
+using System.Security.Claims;
 
 namespace CaseManagement.Api.Endpoints;
 
@@ -63,12 +64,24 @@ public static class CaseEndpoints
             return deleted ? Results.NoContent() : Results.NotFound();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
-        group.MapPost("/{id:guid}/notes", async (Guid id, AddCaseNoteRequest request, ISender mediator) =>
+        group.MapPost("/{id:guid}/notes", async (Guid id, AddCaseNoteRequest request,ClaimsPrincipal user, ISender mediator) =>
         {
-            var command = new AddCaseNoteCommand(id, request.AuthorName, request.Content);
+            //The author comes from the logged-in user's token ,never from the request body.
+            var authorName = user.FindFirst("name")?.Value;
+            if (string.IsNullOrWhiteSpace(authorName))
+            {
+                authorName = user.FindFirst("email")?.Value;
+            }
+
+            if (string.IsNullOrWhiteSpace(authorName))
+            {
+                return Results.Unauthorized();
+            }
+
+            var command=new AddCaseNoteCommand(id,authorName,request.Content);
             var caseNote = await mediator.Send(command);
-            return caseNote is null ? Results.NotFound() :
-            Results.Created($"/cases/{id}/notes/{caseNote.Id}", caseNote);
+            return caseNote is null ? Results.NotFound():
+                                      Results.Created($"/cases/{id}/notes/{caseNote.Id}", caseNote);
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         group.MapGet("/{id:guid}/notes", async (Guid id, ISender mediator) =>

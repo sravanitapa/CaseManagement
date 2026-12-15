@@ -22,7 +22,7 @@ public class TokenService(IOptions<JwtSettings> jwtSettings):ITokenService
         {
             new(JwtRegisteredClaimNames.Sub,user.Id),
             new(JwtRegisteredClaimNames.Email,user.Email!),
-            new(JwtRegisteredClaimNames.Name,$"{user.FirstName}{user.LastName}"),
+            new(JwtRegisteredClaimNames.Name,$"{user.FirstName} {user.LastName}".Trim()),
             new(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
         };
 

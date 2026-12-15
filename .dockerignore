@@ -9,3 +9,9 @@ obj/
 #Ignore user-specific files
 *.user
 *.suo
+
+# Not needed inside the image
+.git/
+.github/
+docs/
+tests/
