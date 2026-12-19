@@ -630,7 +630,7 @@
                     ],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"authorName\": \"string\",\n  \"content\": \"string\"\n}",
+                      "raw": "{\n \"content\": \"string\"\n}",
                       "options": {
                         "raw": {
                           "headerFamily": "json",
@@ -669,7 +669,7 @@
                         ],
                         "body": {
                           "mode": "raw",
-                          "raw": "{\n  \"authorName\": \"string\",\n  \"content\": \"string\"\n}",
+                          "raw": "{\n \"content\": \"string\"\n}",
                           "options": {
                             "raw": {
                               "headerFamily": "json",

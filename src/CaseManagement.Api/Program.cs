@@ -35,9 +35,18 @@ builder.Services.AddOptions<JwtSettings>()
     .Bind(builder.Configuration.GetSection(JwtSettings.SectionName))
     .ValidateOnStart();
 
+//builder.Services
+//    .AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
+//    .AddEntityFrameworkStores<ApplicationDbContext>();
+
 builder.Services
-    .AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Lockout.AllowedForNewUsers= true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    }).AddEntityFrameworkStores<ApplicationDbContext>();
 //Tell ASP.NET Core to authenticate requests using JWT bearer tokens.
 builder.Services
     .AddAuthentication(options =>
