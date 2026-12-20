@@ -13,7 +13,7 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting("auth");
 
         group.MapPost("/register", RegisterAsync);
         group.MapPost("/login", LoginAsync);
@@ -66,12 +66,26 @@ public static class AuthEndpoints
     {
         var user = await userManager.FindByEmailAsync(request.Email);
 
-        //Same response for "no such user" and "wrong password" so we don't leaks which emails exist.
-        if(user is null||!await userManager.CheckPasswordAsync(user,request.Password))
+        if(user is null)
         {
             return Results.Unauthorized();
         }
 
+        //A locked-out account gets the same 401 as a wrong password, so an attacker
+        //can't tell which emails exist or which accounts is locked.
+        if(await userManager.IsLockedOutAsync(user))
+        {
+            return Results.Unauthorized();
+        }
+
+        if(!await userManager.CheckPasswordAsync(user,request.Password))
+        {
+            await userManager.AccessFailedAsync(user);  // counts the failure; locks at 5
+            return Results.Unauthorized();
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);    // success clears the counter
+      
         var roles = await userManager.GetRolesAsync(user);
         var (token, expiresAt) = tokenService.CreateToken(user, roles);
 

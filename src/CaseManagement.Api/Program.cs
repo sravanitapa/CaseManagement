@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using System.Reflection;
 using CaseManagement.Api.Endpoints;
 using CaseManagement.Api.Infrastructure;
@@ -10,10 +11,12 @@ using CaseManagement.Infrastructure.Identity;
 using CaseManagement.Infrastructure.Identity.Entities;
 using CaseManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using CaseManagement.Api.ExceptionHandling;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +50,27 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     }).AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.Configure<RateLimitSettings>(builder.Configuration.GetSection("RateLimiting"));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", httpContext =>
+    {
+        // Read the limit when the request arrives , so tests can override it.
+        var settings = httpContext.RequestServices
+                    .GetRequiredService<IOptions<RateLimitSettings>>().Value;
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = settings.AuthPermitLimit,
+                Window = TimeSpan.FromSeconds(settings.WindowSeconds),
+                QueueLimit = 0
+            });
+    });
+});
 //Tell ASP.NET Core to authenticate requests using JWT bearer tokens.
 builder.Services
     .AddAuthentication(options =>
@@ -103,6 +127,7 @@ if(app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultEndpoints();

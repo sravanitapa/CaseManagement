@@ -51,7 +51,8 @@ public class CaseManagementApiFactory : WebApplicationFactory<Program>, IAsyncLi
                 // This is the same "casesdb" key Aspire injects at runtime -
                 // AddNpgsqlDbContext<ApplicationDbContext>("casesdb") in
                 // Program.cs reads it from ConnectionStrings:casesdb either way.
-                ["ConnectionStrings:casesdb"] = _postgres.GetConnectionString()
+                ["ConnectionStrings:casesdb"] = _postgres.GetConnectionString(),
+                ["RateLimiting:AuthPermitLimit"]="100000"
             });
         });
 
