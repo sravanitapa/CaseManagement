@@ -28,6 +28,7 @@ role-based authorization, and case notes.
 - OpenAPI spec with Scalar interactive docs
 - Docker and Docker Compose support
 - Unit and integration tests (xUnit)
+- Login lockout and rate limiting on authentication endpoints.
 
 ## Quick start
 
@@ -113,7 +114,6 @@ CaseManagement
 ## Future Enhancements
 
 - Evidence tracking per case
-- Login lockout and rate limiting
 - Logging with Serilog
 - Caching
 - Azure deployment
