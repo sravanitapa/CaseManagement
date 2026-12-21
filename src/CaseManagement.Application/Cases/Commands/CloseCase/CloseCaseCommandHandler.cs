@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CaseManagement.Application.Cases.Commands.CloseCase;
 
-public class CloseCaseCommandHandler(IApplicationDbContext applicationDbContext):IRequestHandler<CloseCaseCommand,bool>
+public class CloseCaseCommandHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<CloseCaseCommand, bool>
 {
-    public async Task<bool> Handle(CloseCaseCommand request,CancellationToken cancellationToken)
+    public async Task<bool> Handle(CloseCaseCommand request, CancellationToken cancellationToken)
     {
-        var caseEntity = await applicationDbContext.Cases.FirstOrDefaultAsync(m => m.Id == request.Id,cancellationToken);
-        if(caseEntity is null)
+        var caseEntity = await applicationDbContext.Cases.FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken);
+        if (caseEntity is null)
         {
             return false;
         }

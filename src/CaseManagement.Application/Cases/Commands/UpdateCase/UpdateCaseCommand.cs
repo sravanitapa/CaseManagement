@@ -6,5 +6,5 @@ using CaseManagement.Application.Common.Messaging;
 
 namespace CaseManagement.Application.Cases.Commands.UpdateCase;
 
-public record UpdateCaseCommand(Guid Id,string Title, string AssignedTo, DateTime DueDate, string Synopsis) : IRequest<bool>;
+public record UpdateCaseCommand(Guid Id, string Title, string AssignedTo, DateTime DueDate, string Synopsis) : IRequest<bool>;
 

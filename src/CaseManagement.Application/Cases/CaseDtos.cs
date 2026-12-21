@@ -38,5 +38,5 @@ public record CaseNoteResponse(
     DateTime CreatedAtUtc);
 
 public record AddCaseNoteRequest(
-    string AuthorName,
-    string Content);//CaseId comes from the route, not the request body.
+    string Content);// CaseId comes from the route; the author comes from the JWT.
+

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using CaseManagement.Application.Common;
 using CaseManagement.Application.Common.Messaging;
 using Microsoft.EntityFrameworkCore;
-using CaseManagement.Application.Common;
 
 namespace CaseManagement.Application.Cases.Queries.GetCaseNotes;
 

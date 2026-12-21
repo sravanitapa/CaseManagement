@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace CaseManagement.Application.Cases.Commands.AddCaseNote;
 
-public class AddCaseNoteCommandValidator:AbstractValidator<AddCaseNoteCommand>
+public class AddCaseNoteCommandValidator : AbstractValidator<AddCaseNoteCommand>
 {
     public AddCaseNoteCommandValidator()
     {

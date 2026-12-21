@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace CaseManagement.Application.Cases.Commands.UpdateCase;
 
-public class UpdateCaseCommandValidator:AbstractValidator<UpdateCaseCommand>
+public class UpdateCaseCommandValidator : AbstractValidator<UpdateCaseCommand>
 {
     public UpdateCaseCommandValidator()
     {

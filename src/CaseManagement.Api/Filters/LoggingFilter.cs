@@ -2,9 +2,9 @@ using System.Diagnostics;
 
 namespace CaseManagement.Api.Filters;
 
-public class LoggingFilter(ILogger<LoggingFilter> logger):IEndpointFilter
+public class LoggingFilter(ILogger<LoggingFilter> logger) : IEndpointFilter
 {
-    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context,EndpointFilterDelegate next)
+    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var endpoint = context.HttpContext.GetEndpoint()?.DisplayName;
         logger.LogInformation("Executing : {Endpoint}", endpoint);

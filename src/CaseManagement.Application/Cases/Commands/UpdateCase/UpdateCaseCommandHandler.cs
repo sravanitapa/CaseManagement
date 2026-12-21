@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CaseManagement.Application.Cases.Commands.UpdateCase;
 
-public class UpdateCaseCommandHandler(IApplicationDbContext applicationDbContext):IRequestHandler<UpdateCaseCommand,bool>
+public class UpdateCaseCommandHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<UpdateCaseCommand, bool>
 {
-    public async Task<bool> Handle(UpdateCaseCommand request,CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateCaseCommand request, CancellationToken cancellationToken)
     {
         var caseEntity = await applicationDbContext.Cases.FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken);
-        if(caseEntity is null)
+        if (caseEntity is null)
         {
             return false;
         }

@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using CaseManagement.Api.Auth.DTOs;
-using CaseManagement.Domain.Cases;
-using CaseManagement.Application.Cases.Commands.CreateCase;
-using Xunit;
-using System.Net;
 using CaseManagement.Application.Cases;
+using CaseManagement.Application.Cases.Commands.CreateCase;
+using CaseManagement.Domain.Cases;
+using Xunit;
 
 namespace CaseManagement.Api.Tests;
 
-public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
+public class CaseEndpointsTests : IClassFixture<CaseManagementApiFactory>
 {
     private readonly HttpClient _client;
 
@@ -121,10 +121,10 @@ public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
     {
         await AuthenticateAsAdminAsync();
         var created = await _client.PostAsJsonAsync("/cases", NewCase());
-        var caseResponse=await created.Content.ReadFromJsonAsync<CaseResponse>();
+        var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
 
         var response = await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
-            new AddCaseNoteRequest("John Smith", "Initial note"));
+            new AddCaseNoteRequest("Initial note"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -135,7 +135,7 @@ public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
         await AuthenticateAsAdminAsync();
 
         var response = await _client.PostAsJsonAsync($"/cases/{Guid.NewGuid()}/notes",
-            new AddCaseNoteRequest("John Smith", "Note."));
+            new AddCaseNoteRequest("Note."));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -144,18 +144,34 @@ public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
     public async Task GetNotes_ReturnsAllNotesForCase()
     {
         await AuthenticateAsAdminAsync();
-        var created= await _client.PostAsJsonAsync("/cases",NewCase()); 
+        var created = await _client.PostAsJsonAsync("/cases", NewCase());
         var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
         await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
-            new AddCaseNoteRequest("John Smith", "First note"));
+            new AddCaseNoteRequest("First note"));
 
         await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
-           new AddCaseNoteRequest("John Smith", "Second note"));
+           new AddCaseNoteRequest("Second note"));
 
         var response = await _client.GetAsync($"/cases/{caseResponse.Id}/notes");
         var notes = await response.Content.ReadFromJsonAsync<List<CaseNoteResponse>>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, notes!.Count);
+    }
+
+    [Fact]
+    public async Task AddNote_UsesAuthorFromToken_IgnoresAuthorInBody()
+    {
+        await AuthenticateAsAdminAsync();
+        var created = await _client.PostAsJsonAsync("/cases", NewCase());
+        var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
+
+        //The body tries to claim a different author; the server should ignore it.
+        var response = await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
+            new { authorName = "Someone Else", content = "Spoof attempt" });
+        var note = await response.Content.ReadFromJsonAsync<CaseNoteResponse>();
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("Default Admin", note!.AuthorName);
     }
 }

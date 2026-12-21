@@ -13,7 +13,7 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting("auth");
 
         group.MapPost("/register", RegisterAsync);
         group.MapPost("/login", LoginAsync);
@@ -28,10 +28,10 @@ public static class AuthEndpoints
         group.MapPost("/revoke", RevokeAsync);
     }
 
-    private static async Task<IResult> RegisterAsync(Auth.DTOs.RegisterRequest request,UserManager<ApplicationUser> userManager)
+    private static async Task<IResult> RegisterAsync(Auth.DTOs.RegisterRequest request, UserManager<ApplicationUser> userManager)
     {
         //Stop duplicate sign-ups with the same email.
-        if(await userManager.FindByEmailAsync(request.Email) is not null)
+        if (await userManager.FindByEmailAsync(request.Email) is not null)
         {
             return Results.BadRequest($"Email '{request.Email}' is already registered.");
         }
@@ -45,7 +45,7 @@ public static class AuthEndpoints
         };
 
         var result = await userManager.CreateAsync(user, request.Password);
-        if(!result.Succeeded)
+        if (!result.Succeeded)
         {
             //Identity tells us exactly why (weak password, etc.).
             return Results.BadRequest(result.Errors.Select(equals => equals.Description));
@@ -66,11 +66,25 @@ public static class AuthEndpoints
     {
         var user = await userManager.FindByEmailAsync(request.Email);
 
-        //Same response for "no such user" and "wrong password" so we don't leaks which emails exist.
-        if(user is null||!await userManager.CheckPasswordAsync(user,request.Password))
+        if (user is null)
         {
             return Results.Unauthorized();
         }
+
+        //A locked-out account gets the same 401 as a wrong password, so an attacker
+        //can't tell which emails exist or which accounts is locked.
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return Results.Unauthorized();
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, request.Password))
+        {
+            await userManager.AccessFailedAsync(user);  // counts the failure; locks at 5
+            return Results.Unauthorized();
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);    // success clears the counter
 
         var roles = await userManager.GetRolesAsync(user);
         var (token, expiresAt) = tokenService.CreateToken(user, roles);
@@ -89,7 +103,7 @@ public static class AuthEndpoints
         });
         await applicationDbContext.SaveChangesAsync();
 
-        return Results.Ok(new AuthResponse(user.Id, user.Email!, roles, token, expiresAt,refreshToken,refreshExpiresAt));
+        return Results.Ok(new AuthResponse(user.Id, user.Email!, roles, token, expiresAt, refreshToken, refreshExpiresAt));
     }
 
     private static async Task<IResult> AddRoleAsync(
@@ -98,12 +112,12 @@ public static class AuthEndpoints
         RoleManager<IdentityRole> roleManager)
     {
         var user = await userManager.FindByEmailAsync(request.Email);
-        if(user is null)
+        if (user is null)
         {
             return Results.NotFound($"No user found with email '{request.Email}'.");
         }
 
-        if(!await roleManager.RoleExistsAsync(request.Role))
+        if (!await roleManager.RoleExistsAsync(request.Role))
         {
             return Results.BadRequest($"Role '{request.Role}' does not exist.");
         }
@@ -113,10 +127,10 @@ public static class AuthEndpoints
     }
 
     private static async Task<IResult> RefreshAsync(Auth.DTOs.RefreshRequest request,
-        ApplicationDbContext applicationDbContext,UserManager<ApplicationUser> userManager,
-        ITokenService tokenService,IOptions<JwtSettings> jwtSettings)
+        ApplicationDbContext applicationDbContext, UserManager<ApplicationUser> userManager,
+        ITokenService tokenService, IOptions<JwtSettings> jwtSettings)
     {
-        if(string.IsNullOrWhiteSpace(request.RefreshToken))
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             return Results.Unauthorized();
         }
@@ -126,16 +140,16 @@ public static class AuthEndpoints
         var existing = await applicationDbContext.RefreshTokens.FirstOrDefaultAsync(t => t.Token == tokenHash);
 
         //Token we have never seen - reject.
-        if(existing is null)
+        if (existing is null)
         {
             return Results.Unauthorized();
         }
 
         // Token exists but is not usable. If it was already revoked, someone is
         // replaying an old token - assume it was stolen and revoke the whole family.
-        if(!existing.IsActive)
+        if (!existing.IsActive)
         {
-            if(existing.Revoked is not null)
+            if (existing.Revoked is not null)
             {
                 await RevokeAllActiveTokensAsync(applicationDbContext, existing.UserId);
             }
@@ -173,9 +187,9 @@ public static class AuthEndpoints
             newRefreshToken, refreshExpiresAt));
     }
 
-    private static async Task<IResult> RevokeAsync(RevokeRequest request,ApplicationDbContext applicationDbContext)
+    private static async Task<IResult> RevokeAsync(RevokeRequest request, ApplicationDbContext applicationDbContext)
     {
-        if(string.IsNullOrWhiteSpace(request.RefreshToken))
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             return Results.NotFound("Token not found or already inactive.");
         }
@@ -184,7 +198,7 @@ public static class AuthEndpoints
         var token = await applicationDbContext.RefreshTokens
             .FirstOrDefaultAsync(t => t.Token == tokenHash);
 
-        if(token is null||!token.IsActive)
+        if (token is null || !token.IsActive)
         {
             return Results.NotFound("Token not found or already inactive.");
         }
@@ -196,13 +210,13 @@ public static class AuthEndpoints
 
     // when a stolen token is detected, cancel every active token for that user
     // so the attacker (and the real user) both have to login again.
-    private static async Task RevokeAllActiveTokensAsync(ApplicationDbContext applicationDbContext,string userId)
+    private static async Task RevokeAllActiveTokensAsync(ApplicationDbContext applicationDbContext, string userId)
     {
         var activeTokens = await applicationDbContext.RefreshTokens
             .Where(t => t.UserId == userId && t.Revoked == null)
             .ToListAsync();
 
-        foreach(var token in activeTokens)
+        foreach (var token in activeTokens)
         {
             token.Revoked = DateTime.UtcNow;
         }

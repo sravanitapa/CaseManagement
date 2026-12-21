@@ -343,14 +343,10 @@
     "schemas": {
       "AddCaseNoteRequest": {
         "required": [
-          "authorName",
           "content"
         ],
         "type": "object",
         "properties": {
-          "authorName": {
-            "type": "string"
-          },
           "content": {
             "type": "string"
           }

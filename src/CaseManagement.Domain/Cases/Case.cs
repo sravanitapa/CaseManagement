@@ -31,7 +31,7 @@ public sealed class Case : Entity
     public int EvidenceCount { get; private set; }
     public string Synopsis { get; private set; } = default!;
     public DateTime DueDate { get; private set; }
-    public IReadOnlyCollection<CaseNote> CaseNotes =>_caseNotes.AsReadOnly();
+    public IReadOnlyCollection<CaseNote> CaseNotes => _caseNotes.AsReadOnly();
 
     //A factory method is the only way to build a Case.It enforces the rules
     //that must always be true,so an invalid Case can never exist.

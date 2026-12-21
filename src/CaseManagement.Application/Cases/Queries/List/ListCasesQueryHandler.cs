@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CaseManagement.Application.Cases.Queries.List;
 
-public class ListCasesQueryHandler(IApplicationDbContext applicationDbContext):IRequestHandler<ListCasesQuery, IReadOnlyList<CaseResponse>>
+public class ListCasesQueryHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<ListCasesQuery, IReadOnlyList<CaseResponse>>
 {
-    public async Task<IReadOnlyList<CaseResponse>> Handle(ListCasesQuery request,CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CaseResponse>> Handle(ListCasesQuery request, CancellationToken cancellationToken)
     {
         return await applicationDbContext.Cases
             .AsNoTracking()

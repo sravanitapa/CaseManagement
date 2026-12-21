@@ -62,7 +62,7 @@ public class CaseTests
 
         caseEntity.CloseCase(2);
 
-        Assert.Equal(CaseStatus.Closed, caseEntity.CaseStatus);    
+        Assert.Equal(CaseStatus.Closed, caseEntity.CaseStatus);
         Assert.Equal(2, caseEntity.EvidenceCount);
     }
 
@@ -79,7 +79,7 @@ public class CaseTests
     {
         var caseEntity = CreateValidCase();
         caseEntity.CloseCase(2);
-        var error=Assert.Throws<DomainException>(() => caseEntity.CloseCase(3));
+        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase(3));
 
         Assert.Equal("Case is already closed.", error.Message);
     }
@@ -101,7 +101,7 @@ public class CaseTests
     {
         var caseEntity = CreateValidCase();
 
-        Assert.Throws<DomainException>(()=>
+        Assert.Throws<DomainException>(() =>
         caseEntity.UpdateDetails(badTitle, "Jane Doe", new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc), "Synopsis."));
     }
 

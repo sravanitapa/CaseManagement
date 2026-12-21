@@ -7,14 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CaseManagement.Application.Cases.Queries.Get;
 
-public class GetCaseQueryHandler(IApplicationDbContext applicationDbContext):IRequestHandler<GetCaseQuery,CaseResponse?>
+public class GetCaseQueryHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<GetCaseQuery, CaseResponse?>
 {
-    public async Task<CaseResponse?> Handle(GetCaseQuery request,CancellationToken cancellationToken)
+    public async Task<CaseResponse?> Handle(GetCaseQuery request, CancellationToken cancellationToken)
     {
         var caseEntity = await applicationDbContext.Cases
             .AsNoTracking()
             .FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken);
-        if(caseEntity is null)
+        if (caseEntity is null)
         {
             return null;
         }

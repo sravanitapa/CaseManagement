@@ -79,4 +79,43 @@ public class AuthEndpointsTests : IClassFixture<CaseManagementApiFactory>
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Login_AfterFiveFailedAttempts_RejectsEvenCorrectPassword()
+    {
+        var register = NewRegisterRequest();
+        await _client.PostAsJsonAsync("/api/auth/register", register);
+
+        for (var i = 0; i < 5; i++)
+        {
+            var bad = await _client.PostAsJsonAsync("/api/auth/login",
+                new LoginRequest(register.Email, "WrongPassw0rd!"));
+            Assert.Equal(HttpStatusCode.Unauthorized, bad.StatusCode);
+        }
+
+        var response = await _client.PostAsJsonAsync("/api/auth/login",
+            new LoginRequest(register.Email, register.Password));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_SuccessResetsFailedAttemptCounter()
+    {
+        var register = NewRegisterRequest();
+        await _client.PostAsJsonAsync("/api/auth/register", register);
+
+        for (var round = 0; round < 2; round++)
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                await _client.PostAsJsonAsync("/api/auth/login",
+                    new LoginRequest(register.Email, "WrongPassw0rd!"));
+            }
+
+            var ok = await _client.PostAsJsonAsync("/api/auth/login",
+                new LoginRequest(register.Email, register.Password));
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        }
+    }
 }

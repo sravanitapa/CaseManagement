@@ -39,16 +39,24 @@ public sealed class JwtSettingsValidator(IHostEnvironment environment) : IValida
         }
 
         if (string.IsNullOrWhiteSpace(options.Issuer))
+        {
             failures.Add("JwtSettings:Issuer is missing.");
+        }
 
         if (string.IsNullOrWhiteSpace(options.Audience))
+        {
             failures.Add("JwtSettings:Audience is missing.");
+        }
 
         if (options.ExpiryMinutes <= 0)
+        {
             failures.Add("JwtSettings:ExpiryMinutes must be greater than 0.");
+        }
 
         if (options.RefreshTokenDays <= 0)
+        {
             failures.Add("JwtSettings:RefreshTokenDays must be greater than 0.");
+        }
 
         return failures.Count == 0
             ? ValidateOptionsResult.Success

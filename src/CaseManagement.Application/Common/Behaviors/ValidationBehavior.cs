@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using FluentValidation;
 using CaseManagement.Application.Common.Messaging;
+using FluentValidation;
 
 namespace CaseManagement.Application.Common.Behaviors;
 
-public class ValidationBehavior<TRequest,TResponse>(IEnumerable<IValidator<TRequest>> validators):IPipelineBehavior<TRequest,TResponse>
+public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
-    public async Task<TResponse> Handle(TRequest request,RequestHandlerDelegate<TResponse> next,CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(next);
 
-        if(validators.Any())
+        if (validators.Any())
         {
             var context = new ValidationContext<TRequest>(request);
 

@@ -1,8 +1,10 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
-using System.Reflection;
+using System.Threading.RateLimiting;
 using CaseManagement.Api.Endpoints;
+using CaseManagement.Api.ExceptionHandling;
 using CaseManagement.Api.Infrastructure;
 using CaseManagement.Application;
 using CaseManagement.Infrastructure;
@@ -11,9 +13,10 @@ using CaseManagement.Infrastructure.Identity.Entities;
 using CaseManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
-using CaseManagement.Api.ExceptionHandling;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,8 +39,34 @@ builder.Services.AddOptions<JwtSettings>()
     .ValidateOnStart();
 
 builder.Services
-    .AddIdentity<ApplicationUser, IdentityRole>(options => options.User.RequireUniqueEmail = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    }).AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.Configure<RateLimitSettings>(builder.Configuration.GetSection("RateLimiting"));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", httpContext =>
+    {
+        // Read the limit when the request arrives , so tests can override it.
+        var settings = httpContext.RequestServices
+                    .GetRequiredService<IOptions<RateLimitSettings>>().Value;
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = settings.AuthPermitLimit,
+                Window = TimeSpan.FromSeconds(settings.WindowSeconds),
+                QueueLimit = 0
+            });
+    });
+});
 //Tell ASP.NET Core to authenticate requests using JWT bearer tokens.
 builder.Services
     .AddAuthentication(options =>
@@ -88,17 +117,18 @@ var app = builder.Build();
 //DEMO ONLY:create and migrate the database, then seed sample data, so the app
 //runs with a single command. Never auto-migrate or auto-speed in production.
 
-if(app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     await app.Services.InitializeDatabaseAsync();
 }
 
 app.UseExceptionHandler();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultEndpoints();
 
-if(app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();

@@ -6,15 +6,15 @@ using CaseManagement.Infrastructure.Identity.Entities;
 using CaseManagement.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Configuration;
 
 namespace CaseManagement.Infrastructure.Persistence;
 
 public static class DatabaseInitializer
 {
-    public static async Task InitializeDatabaseAsync(this IServiceProvider services,CancellationToken cancellationToken=default)
+    public static async Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         using var scope = services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -30,13 +30,13 @@ public static class DatabaseInitializer
         logger.LogInformation("Database migrations applied...");
 
         await SeedAsync(context, logger, cancellationToken);
-        await SeedIdentityAsync(userManager, roleManager, configuration,logger, cancellationToken);
+        await SeedIdentityAsync(userManager, roleManager, configuration, logger, cancellationToken);
     }
 
-    private static async Task SeedAsync(ApplicationDbContext context,ILogger logger,CancellationToken cancellationToken)
+    private static async Task SeedAsync(ApplicationDbContext context, ILogger logger, CancellationToken cancellationToken)
     {
         //Idempotent: if the table has already has cases, leave the data untouched.
-        if(await context.Cases.AnyAsync(cancellationToken))
+        if (await context.Cases.AnyAsync(cancellationToken))
         {
             logger.LogInformation("Datbase already seeded, skipping.");
             return;

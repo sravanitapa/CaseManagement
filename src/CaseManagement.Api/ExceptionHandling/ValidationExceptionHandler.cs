@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CaseManagement.Api.ExceptionHandling;
 
-public class ValidationExceptionHandler:IExceptionHandler
+public class ValidationExceptionHandler : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext context,Exception exception,CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
-        if(exception is not ValidationException validationException)
+        if (exception is not ValidationException validationException)
         {
             return false;//not ours to handle - let it fall through
         }
