@@ -58,6 +58,13 @@ On first start in the Development environment, the app creates a default admin:
 
 These are **demo credentials for local use only**. They are created only when `ASPNETCORE_ENVIRONMENT=Development`. Change the JWT key and remove the seeded admin before any real deployment.
 
+## Security notes
+
+- **Login lockout:** an account is locked for 5 minutes after 5 failed login attempts. A locked account gets the same 401 response.
+- **Rate limiting:** the authentication endpoints allow 10 requests per minute per IP address. You can change this under `RateLimiting` in the settings. Behind a reverse proxy, add forwarded-headers handling so the limiter sees the real client IP; this is not configured yet.
+- **HTTPS:** HTTPS redirection and HSTS are expected to be handled by the host or reverse proxy.
+- **Tokens:** access tokens are valid for 15 minutes. Refresh tokens are rotated on use and stored only as hashes.
+
 ## API overview
 
 | Method | Route | Access |
@@ -117,6 +124,7 @@ CaseManagement
 - Logging with Serilog
 - Caching
 - Azure deployment
+- Forwarded-headers configuration for deployments behind a proxy.
 
 ## License
 

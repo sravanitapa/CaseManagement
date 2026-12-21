@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace CaseManagement.Application.Cases.Commands.CloseCase;
 
-public class CloseCaseCommandValidator:AbstractValidator<CloseCaseCommand>
+public class CloseCaseCommandValidator : AbstractValidator<CloseCaseCommand>
 {
     public CloseCaseCommandValidator()
     {

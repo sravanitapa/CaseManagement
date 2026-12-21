@@ -86,7 +86,7 @@ public class AuthEndpointsTests : IClassFixture<CaseManagementApiFactory>
         var register = NewRegisterRequest();
         await _client.PostAsJsonAsync("/api/auth/register", register);
 
-        for(var i=0;i<5;i++)
+        for (var i = 0; i < 5; i++)
         {
             var bad = await _client.PostAsJsonAsync("/api/auth/login",
                 new LoginRequest(register.Email, "WrongPassw0rd!"));
@@ -107,7 +107,7 @@ public class AuthEndpointsTests : IClassFixture<CaseManagementApiFactory>
 
         for (var round = 0; round < 2; round++)
         {
-            for(var i=0;i<4;i++)
+            for (var i = 0; i < 4; i++)
             {
                 await _client.PostAsJsonAsync("/api/auth/login",
                     new LoginRequest(register.Email, "WrongPassw0rd!"));

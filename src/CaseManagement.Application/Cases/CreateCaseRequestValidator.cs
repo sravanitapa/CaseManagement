@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace CaseManagement.Application.Cases;
 
-internal sealed class CreateCaseRequestValidator:AbstractValidator<CreateCaseRequest>
+internal sealed class CreateCaseRequestValidator : AbstractValidator<CreateCaseRequest>
 {
     public CreateCaseRequestValidator()
     {

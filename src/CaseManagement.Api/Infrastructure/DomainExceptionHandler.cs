@@ -5,11 +5,11 @@ namespace CaseManagement.Api.Infrastructure;
 
 //Catches a DomainException anywhere in the request and returns a 400 Bad request
 //with a clean ProblemDetails body, instead of letting it become a 500.
-internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetailsService):IExceptionHandler
+internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext,Exception exception,CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if(exception is not DomainException)
+        if (exception is not DomainException)
         {
             //Not a domain rule violation - let the default handler return a 500
             return false;

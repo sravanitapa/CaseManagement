@@ -6,7 +6,7 @@ using CaseManagement.Application.Common.Messaging;
 
 namespace CaseManagement.Application.Cases.Commands.AddCaseNote;
 
-public class AddCaseNoteCommandHandler(IApplicationDbContext applicationDbContext):IRequestHandler<AddCaseNoteCommand,CaseNoteResponse?>
+public class AddCaseNoteCommandHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<AddCaseNoteCommand, CaseNoteResponse?>
 {
     public async Task<CaseNoteResponse?> Handle(AddCaseNoteCommand request, CancellationToken cancellationToken)
     {

@@ -5,7 +5,7 @@ using FluentValidation;
 
 namespace CaseManagement.Application.Cases.Commands.CreateCase;
 
-public class CreateCaseCommandValidator:AbstractValidator<CreateCaseCommand>
+public class CreateCaseCommandValidator : AbstractValidator<CreateCaseCommand>
 {
     public CreateCaseCommandValidator()
     {

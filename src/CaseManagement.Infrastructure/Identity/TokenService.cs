@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CaseManagement.Infrastructure.Identity;
 
-public class TokenService(IOptions<JwtSettings> jwtSettings):ITokenService
+public class TokenService(IOptions<JwtSettings> jwtSettings) : ITokenService
 {
     private readonly JwtSettings _settings = jwtSettings.Value;
 
@@ -31,9 +31,9 @@ public class TokenService(IOptions<JwtSettings> jwtSettings):ITokenService
 
         //The signing key proves the token came from us and was not tampered with.
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
-        var credentials=new SigningCredentials(signingKey,SecurityAlgorithms.HmacSha256);
+        var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
 
-        var descriptor=new SecurityTokenDescriptor
+        var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
             Expires = expiresAt,
@@ -43,7 +43,7 @@ public class TokenService(IOptions<JwtSettings> jwtSettings):ITokenService
         };
 
         //JsonWebTokenHandler is the modern,faster handler that replaces JwtSecurityTokenHandler
-        var handler=new JsonWebTokenHandler();
+        var handler = new JsonWebTokenHandler();
 
         var token = handler.CreateToken(descriptor);
         return (token, expiresAt);

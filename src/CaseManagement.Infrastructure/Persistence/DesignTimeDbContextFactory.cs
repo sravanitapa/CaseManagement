@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace CaseManagement.Infrastructure.Persistence;
 
-public sealed class DesignTimeDbContextFactory:IDesignTimeDbContextFactory<ApplicationDbContext>
+public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
     public ApplicationDbContext CreateDbContext(string[] args)
     {

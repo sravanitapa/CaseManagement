@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using CaseManagement.Domain.Cases;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-using CaseManagement.Domain.Cases;
-
 namespace CaseManagement.Infrastructure.Persistence.Configurations;
 
-public sealed class CaseNoteConfiguration:IEntityTypeConfiguration<CaseNote>
+public sealed class CaseNoteConfiguration : IEntityTypeConfiguration<CaseNote>
 {
     public void Configure(EntityTypeBuilder<CaseNote> builder)
     {

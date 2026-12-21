@@ -4,9 +4,9 @@ using System.Text;
 
 namespace CaseManagement.Domain.Cases;
 
-public class CaseNote:Entity
+public class CaseNote : Entity
 {
-    public Guid Id { get; private set; }
+    public new Guid Id { get; private set; }
     public Guid CaseId { get; private set; }
 
     public string AuthorName { get; private set; } = default!;

@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using CaseManagement.Api.Auth.DTOs;
-using CaseManagement.Domain.Cases;
-using CaseManagement.Application.Cases.Commands.CreateCase;
-using Xunit;
-using System.Net;
 using CaseManagement.Application.Cases;
+using CaseManagement.Application.Cases.Commands.CreateCase;
+using CaseManagement.Domain.Cases;
+using Xunit;
 
 namespace CaseManagement.Api.Tests;
 
-public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
+public class CaseEndpointsTests : IClassFixture<CaseManagementApiFactory>
 {
     private readonly HttpClient _client;
 
@@ -121,7 +121,7 @@ public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
     {
         await AuthenticateAsAdminAsync();
         var created = await _client.PostAsJsonAsync("/cases", NewCase());
-        var caseResponse=await created.Content.ReadFromJsonAsync<CaseResponse>();
+        var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
 
         var response = await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
             new AddCaseNoteRequest("Initial note"));
@@ -144,7 +144,7 @@ public class CaseEndpointsTests:IClassFixture<CaseManagementApiFactory>
     public async Task GetNotes_ReturnsAllNotesForCase()
     {
         await AuthenticateAsAdminAsync();
-        var created= await _client.PostAsJsonAsync("/cases",NewCase()); 
+        var created = await _client.PostAsJsonAsync("/cases", NewCase());
         var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
         await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/notes",
             new AddCaseNoteRequest("First note"));

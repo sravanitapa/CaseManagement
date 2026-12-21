@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CaseManagement.Application.Cases.Commands.DeleteCase;
 
-public class DeleteCaseCommandHandler(IApplicationDbContext applicationDbContext):IRequestHandler<DeleteCaseCommand,bool>
+public class DeleteCaseCommandHandler(IApplicationDbContext applicationDbContext) : IRequestHandler<DeleteCaseCommand, bool>
 {
-    public async Task<bool> Handle(DeleteCaseCommand request,CancellationToken cancellationToken)
+    public async Task<bool> Handle(DeleteCaseCommand request, CancellationToken cancellationToken)
     {
         var caseEntity = await applicationDbContext.Cases.FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken);
-        if(caseEntity is null)
+        if (caseEntity is null)
         {
             return false;
         }
