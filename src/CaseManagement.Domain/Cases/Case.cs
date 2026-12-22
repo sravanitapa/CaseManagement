@@ -32,6 +32,8 @@ public sealed class Case : Entity
     public string Synopsis { get; private set; } = default!;
     public DateTime DueDate { get; private set; }
     public IReadOnlyCollection<CaseNote> CaseNotes => _caseNotes.AsReadOnly();
+    private readonly List<EvidenceItem> _evidenceItems = new();
+    public IReadOnlyCollection<EvidenceItem> EvidenceItems => _evidenceItems.AsReadOnly();
 
     //A factory method is the only way to build a Case.It enforces the rules
     //that must always be true,so an invalid Case can never exist.
@@ -98,6 +100,31 @@ public sealed class Case : Entity
         var caseNote = new CaseNote(Id, authorName.Trim(), note.Trim());
         _caseNotes.Add(caseNote);
         return caseNote;
+    }
+
+    public EvidenceItem AddEvidence(string description,EvidenceType evidenceType,string collectedBy,DateTime collectedAtUtc)
+    {
+        if (CaseStatus == CaseStatus.Closed)
+        {
+            throw new DomainException("Cannot add evidence to a closed case.");
+        }
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new DomainException("Evidence description cannot be empty.");
+        }
+        if (string.IsNullOrWhiteSpace(collectedBy))
+        {
+            throw new DomainException("Collected by cannot be empty.");
+        }
+        if (collectedAtUtc > DateTime.UtcNow)
+        {
+            throw new DomainException("Evidence cannot be collected in the future.");
+        }
+
+        var item = new EvidenceItem(Id, description.Trim(), evidenceType,
+            collectedBy.Trim(), collectedAtUtc);
+        _evidenceItems.Add(item);
+        return item;
     }
 
 }

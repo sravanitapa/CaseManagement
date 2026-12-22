@@ -22,6 +22,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<CaseNote> CaseNotes => Set<CaseNote>();
 
+    public DbSet<EvidenceItem> EvidenceItems => Set<EvidenceItem>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         //picks up every IEntityTypeConfiguration in this assembly automatically.

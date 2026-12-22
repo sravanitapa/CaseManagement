@@ -14,5 +14,7 @@ public interface IApplicationDbContext
     DbSet<Case> Cases { get; }
 
     DbSet<CaseNote> CaseNotes { get; }
+
+    DbSet<EvidenceItem> EvidenceItems { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

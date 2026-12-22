@@ -127,4 +127,54 @@ public class CaseTests
         Assert.Throws<DomainException>(() =>
         caseEntity.AddCaseNote("John Smith", badContent));
     }
+
+    [Fact]
+    public void AddEvidence_WithValidData_AddsItemToCase()
+    {
+        var caseEntity = CreateValidCase();
+
+        var item = caseEntity.AddEvidence("Hard drive from desk 4", EvidenceType.Digital, "John Smith",
+            DateTime.UtcNow.AddHours(-1));
+
+        Assert.Single(caseEntity.EvidenceItems);
+        Assert.Equal(caseEntity.Id, item.CaseId);
+    }
+
+    [Fact]
+    public void AddEvidence_ToClosedCase_Throws()
+    {
+        var caseEntity = CreateValidCase();
+        caseEntity.CloseCase(1);
+
+        Assert.Throws<DomainException>(() => caseEntity.AddEvidence("Late item", EvidenceType.Physical,
+            "John Smith", DateTime.UtcNow.AddHours(-1)));
+
+    }
+
+    [Fact]
+    public void AddEvidence_WithEmptyDescription_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddHours(-1)));
+    }
+
+    [Fact]
+    public void AddEvidence_WithEmptyCollectedby_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("Hard drive from desk 5", EvidenceType.Digital, "", DateTime.UtcNow.AddHours(-1)));
+    }
+
+    [Fact]
+    public void AddEvidence_WithFutureCollectionDate_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("Hard drive from desk 5", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddDays(5)));
+    }
 }
