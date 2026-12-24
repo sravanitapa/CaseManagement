@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CaseManagement.Infrastructure.Persistence.Configurations;
 
-public sealed class EvidenceItemConfiguration:IEntityTypeConfiguration<EvidenceItem>
+public sealed class EvidenceItemConfiguration : IEntityTypeConfiguration<EvidenceItem>
 {
-   public void Configure(EntityTypeBuilder<EvidenceItem> builder)
+    public void Configure(EntityTypeBuilder<EvidenceItem> builder)
     {
         builder.ToTable("evidence_items");
         builder.HasKey(e => e.Id);
-        builder.Property(e=>e.Id).ValueGeneratedNever();
+        builder.Property(e => e.Id).ValueGeneratedNever();
 
         builder.Property(e => e.Description)
             .IsRequired()

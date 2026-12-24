@@ -6,13 +6,13 @@ using Xunit;
 
 namespace CaseManagement.Api.Tests;
 
-public class RateLimitingTests:IClassFixture<CaseManagementApiFactory>
+public class RateLimitingTests : IClassFixture<CaseManagementApiFactory>
 {
     private readonly CaseManagementApiFactory _factory;
 
     public RateLimitingTests(CaseManagementApiFactory factory)
     {
-           _factory = factory;
+        _factory = factory;
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class RateLimitingTests:IClassFixture<CaseManagementApiFactory>
         var body = new LoginRequest("nobody@example.com", "WrongPassw0rd!");
 
         //The first 3 requests are allowed (the user doesn't exist, so each returns 401).
-        for(var i=0;i<3;i++)
+        for (var i = 0; i < 3; i++)
         {
             var response = await client.PostAsJsonAsync("/api/auth/login", body);
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

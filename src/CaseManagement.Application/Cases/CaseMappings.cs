@@ -22,4 +22,13 @@ internal static class CaseMappings
         caseNote.AuthorName,
         caseNote.Content,
         caseNote.CreatedAtUtc);
+
+    public static EvidenceItemResponse ToResponse(this EvidenceItem item) => new(
+        item.Id,
+        item.CaseId,
+        item.Description,
+        item.EvidenceType.ToString(),
+        item.CollectedBy,
+        item.CollectedAtUtc,
+        item.CreatedAtUtc);
 }

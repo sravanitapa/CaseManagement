@@ -2,11 +2,13 @@ using System.Security.Claims;
 using CaseManagement.Api.Infrastructure;
 using CaseManagement.Application.Cases;
 using CaseManagement.Application.Cases.Commands.AddCaseNote;
+using CaseManagement.Application.Cases.Commands.AddEvidence;
 using CaseManagement.Application.Cases.Commands.CloseCase;
 using CaseManagement.Application.Cases.Commands.CreateCase;
 using CaseManagement.Application.Cases.Commands.DeleteCase;
 using CaseManagement.Application.Cases.Commands.UpdateCase;
 using CaseManagement.Application.Cases.Queries.Get;
+using CaseManagement.Application.Cases.Queries.GetCaseEvidence;
 using CaseManagement.Application.Cases.Queries.GetCaseNotes;
 using CaseManagement.Application.Cases.Queries.List;
 using CaseManagement.Application.Common.Messaging;
@@ -66,13 +68,8 @@ public static class CaseEndpoints
 
         group.MapPost("/{id:guid}/notes", async (Guid id, AddCaseNoteRequest request, ClaimsPrincipal user, ISender mediator) =>
         {
-            //The author comes from the logged-in user's token ,never from the request body.
-            var authorName = user.FindFirst("name")?.Value;
-            if (string.IsNullOrWhiteSpace(authorName))
-            {
-                authorName = user.FindFirst("email")?.Value;
-            }
-
+            // The author comes from the logged-in user's token, never from the request body.
+            var authorName = GetUserName(user);
             if (string.IsNullOrWhiteSpace(authorName))
             {
                 return Results.Unauthorized();
@@ -89,6 +86,35 @@ public static class CaseEndpoints
             var caseNotes = await mediator.Send(new GetCaseNotesQuery(id));
             return Results.Ok(caseNotes);
         }).RequireAuthorization();
+
+        group.MapPost("/{id:guid}/evidence", async (Guid id, AddEvidenceRequest request, ClaimsPrincipal user, ISender mediator) =>
+        {
+            // The collector is the logged-in user, never taken from the request body.
+            var collectedBy = GetUserName(user);
+            if (string.IsNullOrWhiteSpace(collectedBy))
+            {
+                return Results.Unauthorized();
+            }
+
+            var command = new AddEvidenceCommand(id, request.Description, request.EvidenceType,
+                collectedBy, request.CollectedAt.UtcDateTime);
+            var item = await mediator.Send(command);
+            return item is null ? Results.NotFound() :
+                                  Results.Created($"/cases/{id}/evidence/{item.Id}", item);
+        }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
+
+        group.MapGet("/{id:guid}/evidence", async (Guid id, ISender mediator) =>
+        {
+            var evidence = await mediator.Send(new GetCaseEvidenceQuery(id));
+            return evidence is null ? Results.NotFound() : Results.Ok(evidence);
+        }).RequireAuthorization();
+
         return app;
+    }
+
+    private static string? GetUserName(ClaimsPrincipal user)
+    {
+        var name = user.FindFirst("name")?.Value;
+        return string.IsNullOrWhiteSpace(name) ? user.FindFirst("email")?.Value : name;
     }
 }

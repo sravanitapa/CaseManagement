@@ -102,7 +102,7 @@ public sealed class Case : Entity
         return caseNote;
     }
 
-    public EvidenceItem AddEvidence(string description,EvidenceType evidenceType,string collectedBy,DateTime collectedAtUtc)
+    public EvidenceItem AddEvidence(string description, EvidenceType evidenceType, string collectedBy, DateTime collectedAtUtc)
     {
         if (CaseStatus == CaseStatus.Closed)
         {

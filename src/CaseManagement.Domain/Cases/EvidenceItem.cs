@@ -4,7 +4,7 @@ using System.Text;
 
 namespace CaseManagement.Domain.Cases;
 
-public class EvidenceItem:Entity
+public class EvidenceItem : Entity
 {
     public Guid CaseId { get; private set; }
     public string Description { get; private set; } = default!;
@@ -18,7 +18,7 @@ public class EvidenceItem:Entity
 
     }
 
-    internal EvidenceItem(Guid caseId,string description, EvidenceType evidenceType, string collectedBy,
+    internal EvidenceItem(Guid caseId, string description, EvidenceType evidenceType, string collectedBy,
         DateTime collectedAtUtc)
     {
         CaseId = caseId;

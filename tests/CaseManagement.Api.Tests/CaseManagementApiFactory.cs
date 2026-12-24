@@ -26,6 +26,7 @@ public class CaseManagementApiFactory : WebApplicationFactory<Program>, IAsyncLi
         .WithPassword("postgres")
         .Build();
 
+    [Obsolete]
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // "Development" is what turns on the auto-migrate + seed block in
@@ -89,12 +90,14 @@ public class CaseManagementApiFactory : WebApplicationFactory<Program>, IAsyncLi
         });
     }
 
+    [Obsolete]
     public Task InitializeAsync() => _postgres.StartAsync();
 
     // Explicit interface implementation: WebApplicationFactory already
     // defines its own DisposeAsync() (returning ValueTask), so xUnit's
     // IAsyncLifetime.DisposeAsync (returning Task) has to be implemented
     // explicitly to avoid a signature clash.
+    [Obsolete]
     async Task IAsyncLifetime.DisposeAsync()
     {
         await _postgres.StopAsync();
