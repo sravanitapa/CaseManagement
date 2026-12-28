@@ -28,11 +28,3 @@ internal sealed class UpdateCaseRequestValidator : AbstractValidator<UpdateCaseR
         RuleFor(x => x.Synopsis).MaximumLength(2000);
     }
 }
-
-internal sealed class CaseCloseValidator : AbstractValidator<CloseCaseRequest>
-{
-    public CaseCloseValidator()
-    {
-        RuleFor(x => x.EvidenceCount).GreaterThan(0);
-    }
-}

@@ -19,8 +19,6 @@ public record UpdateCaseRequest(
     CaseStatus CaseStatus,
     string Synopsis);
 
-public record CloseCaseRequest(int EvidenceCount);
-
 public record CaseResponse(
     Guid Id,
     string Title,
@@ -39,4 +37,18 @@ public record CaseNoteResponse(
 
 public record AddCaseNoteRequest(
     string Content);// CaseId comes from the route; the author comes from the JWT.
+
+public record AddEvidenceRequest(
+    string Description,
+    EvidenceType EvidenceType,
+    DateTimeOffset CollectedAt);//CollectedBy comes from the JWT; CaseId from the route.
+
+public record EvidenceItemResponse(
+    Guid Id,
+    Guid CaseId,
+    string Description,
+    string EvidenceType,
+    string CollectedBy,
+    DateTime CollectedAtUtc,
+    DateTime CreatedAtUtc);
 

@@ -15,6 +15,9 @@ public class CaseTests
         caseStatus: CaseStatus.Open,
         synopsis: "Investigate the invoice generation process and verify the billing records.");
 
+    private static void AddOneEvidence(Case caseEntity) =>
+        caseEntity.AddEvidence("Hard drive", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddHours(-1));
+
     [Fact]
     public void Create_WithValidData_SetsTheProperties()
     {
@@ -56,30 +59,36 @@ public class CaseTests
     }
 
     [Fact]
-    public void CloseCase_WithValidEvidenceCount_ShouldCloseCase()
+    public void CloseCase_WithEvidence_ShouldCloseCase()
     {
         var caseEntity = CreateValidCase();
+        AddOneEvidence(caseEntity);
+        AddOneEvidence(caseEntity);
 
-        caseEntity.CloseCase(2);
+        caseEntity.CloseCase();
 
         Assert.Equal(CaseStatus.Closed, caseEntity.CaseStatus);
         Assert.Equal(2, caseEntity.EvidenceCount);
     }
 
     [Fact]
-    public void CloseCase_WithEvidenceCountLessThanAreEqualToZero_ShouldThrow()
+    public void CloseCase_WithoutEvidence_ShouldThrow()
     {
         var caseEntity = CreateValidCase();
-        //caseEntity.CloseCase(0);
-        Assert.Throws<DomainException>(() => caseEntity.CloseCase(0));
+
+        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase());
+
+        Assert.Equal("Cannot close a case without evidence", error.Message);
     }
 
     [Fact]
     public void CloseCase_WhenAlreadyClosed_Throws()
     {
         var caseEntity = CreateValidCase();
-        caseEntity.CloseCase(2);
-        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase(3));
+        AddOneEvidence(caseEntity);
+        caseEntity.CloseCase();
+
+        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase());
 
         Assert.Equal("Case is already closed.", error.Message);
     }
@@ -126,5 +135,57 @@ public class CaseTests
 
         Assert.Throws<DomainException>(() =>
         caseEntity.AddCaseNote("John Smith", badContent));
+    }
+
+    [Fact]
+    public void AddEvidence_WithValidData_AddsItemToCase()
+    {
+        var caseEntity = CreateValidCase();
+
+        var item = caseEntity.AddEvidence("Hard drive from desk 4", EvidenceType.Digital, "John Smith",
+            DateTime.UtcNow.AddHours(-1));
+
+        Assert.Single(caseEntity.EvidenceItems);
+        Assert.Equal(caseEntity.Id, item.CaseId);
+    }
+
+    [Fact]
+    public void AddEvidence_ToClosedCase_Throws()
+    {
+        var caseEntity = CreateValidCase();
+        caseEntity.AddEvidence("Hard drive from desk 6", EvidenceType.Digital, "John Smith",
+            DateTime.UtcNow.AddHours(-1));
+        caseEntity.CloseCase();
+
+        Assert.Throws<DomainException>(() => caseEntity.AddEvidence("Late item", EvidenceType.Physical,
+            "John Smith", DateTime.UtcNow.AddHours(-1)));
+
+    }
+
+    [Fact]
+    public void AddEvidence_WithEmptyDescription_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddHours(-1)));
+    }
+
+    [Fact]
+    public void AddEvidence_WithEmptyCollectedby_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("Hard drive from desk 5", EvidenceType.Digital, "", DateTime.UtcNow.AddHours(-1)));
+    }
+
+    [Fact]
+    public void AddEvidence_WithFutureCollectionDate_Throws()
+    {
+        var caseEntity = CreateValidCase();
+
+        Assert.Throws<DomainException>(() =>
+        caseEntity.AddEvidence("Hard drive from desk 5", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddDays(5)));
     }
 }

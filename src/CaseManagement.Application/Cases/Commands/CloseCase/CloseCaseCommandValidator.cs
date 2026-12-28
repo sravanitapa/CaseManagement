@@ -9,6 +9,6 @@ public class CloseCaseCommandValidator : AbstractValidator<CloseCaseCommand>
 {
     public CloseCaseCommandValidator()
     {
-        RuleFor(x => x.EvidenceCount).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
     }
 }

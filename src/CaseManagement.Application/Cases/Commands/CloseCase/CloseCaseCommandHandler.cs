@@ -16,7 +16,7 @@ public class CloseCaseCommandHandler(IApplicationDbContext applicationDbContext)
         {
             return false;
         }
-        caseEntity.CloseCase(request.EvidenceCount);
+        caseEntity.CloseCase();
         await applicationDbContext.SaveChangesAsync(cancellationToken);
 
         return true;

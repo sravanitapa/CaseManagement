@@ -267,16 +267,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CloseCaseRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "OK"
@@ -337,6 +327,60 @@
           }
         }
       }
+    },
+    "/cases/{id}/evidence": {
+      "post": {
+        "tags": [
+          "Cases"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddEvidenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -349,6 +393,26 @@
         "properties": {
           "content": {
             "type": "string"
+          }
+        }
+      },
+      "AddEvidenceRequest": {
+        "required": [
+          "description",
+          "evidenceType",
+          "collectedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "evidenceType": {
+            "$ref": "#/components/schemas/EvidenceType"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -377,22 +441,6 @@
           "Closed"
         ]
       },
-      "CloseCaseRequest": {
-        "required": [
-          "evidenceCount"
-        ],
-        "type": "object",
-        "properties": {
-          "evidenceCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
       "CreateCaseCommand": {
         "required": [
           "title",
@@ -420,6 +468,14 @@
             "type": "string"
           }
         }
+      },
+      "EvidenceType": {
+        "enum": [
+          "Physical",
+          "Digital",
+          "Document",
+          "Other"
+        ]
       },
       "LoginRequest": {
         "required": [

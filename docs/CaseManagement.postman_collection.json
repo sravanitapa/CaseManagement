@@ -537,16 +537,6 @@
                         "value": "application/json"
                       }
                     ],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"evidenceCount\": \"8169025986\"\n}",
-                      "options": {
-                        "raw": {
-                          "headerFamily": "json",
-                          "language": "json"
-                        }
-                      }
-                    },
                     "url": {
                       "raw": "{{baseUrl}}/cases/:id/CloseCaseAsync",
                       "host": [
@@ -718,6 +708,152 @@
                         "cases",
                         ":id",
                         "notes"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "ad9ed7d1-02ae-8b99-d2b3-38d0bed69b97"
+                        }
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{baseUrl}}/cases/:id/notes",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "cases",
+                            ":id",
+                            "notes"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "ad9ed7d1-02ae-8b99-d2b3-38d0bed69b97"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "text",
+                      "header": [],
+                      "cookie": [],
+                      "body": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "evidence",
+              "item": [
+                {
+                  "name": "/cases/:id/evidence",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"description\": \"Laptop from office 4\",\n  \"evidenceType\": \"Digital\",\n  \"collectedAt\": \"2026-12-20T10:00:00Z\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/cases/:id/evidence",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "cases",
+                        ":id",
+                        "evidence"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "ad9ed7d1-02ae-8b99-d2b3-38d0bed69b97"
+                        }
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "OK",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n \"content\": \"string\"\n}",
+                          "options": {
+                            "raw": {
+                              "headerFamily": "json",
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{baseUrl}}/cases/:id/notes",
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "path": [
+                            "cases",
+                            ":id",
+                            "notes"
+                          ],
+                          "variable": [
+                            {
+                              "key": "id",
+                              "value": "ad9ed7d1-02ae-8b99-d2b3-38d0bed69b97"
+                            }
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "text",
+                      "header": [],
+                      "cookie": [],
+                      "body": null
+                    }
+                  ]
+                },
+                {
+                  "name": "/cases/:id/evidence",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/cases/:id/evidence",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "cases",
+                        ":id",
+                        "evidence"
                       ],
                       "variable": [
                         {
