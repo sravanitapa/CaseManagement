@@ -137,7 +137,7 @@ public class EvidenceEndpointsTests : IClassFixture<CaseManagementApiFactory>
     }
 
     [Fact]
-    public async Task AddEvidence_ToCloseCase_ReturnsBadRequest()
+    public async Task AddEvidence_ToClosedCase_ReturnsBadRequest()
     {
         await AuthenticateAsAdminAsync();
         var caseId = await CreateCaseAsync();

@@ -29,7 +29,8 @@ role-based authorization, and case notes.
 - Docker and Docker Compose support
 - Unit and integration tests (xUnit)
 - Login lockout and rate limiting on authentication endpoints.
-- Evidence tracking: add and list evidence for each case (the collector comes from the JWT) and - A case can only be closed once it has evidence.
+- Evidence tracking: add and list evidence for each case (the collector comes from the JWT).
+- A case can only be closed once it has evidence.
 
 ## Quick start
 
@@ -83,7 +84,8 @@ These are **demo credentials for local use only**. They are created only when `A
 | POST | `/cases/{id}/CloseCaseAsync` | Admin |
 | DELETE | `/cases/{id}` | Admin |
 | POST | `/cases/{id}/notes` | Admin |
-| POST | `/cases/{id}/evidence` | Admin | and | GET | /cases/{id}/evidence | Authenticated |
+| POST | `/cases/{id}/evidence` | Admin | 
+| GET | `/cases/{id}/evidence` | Authenticated |
 
 Full details are in the OpenAPI spec: [`docs/openapi.json`](docs/openapi.json)                                                                           
 
