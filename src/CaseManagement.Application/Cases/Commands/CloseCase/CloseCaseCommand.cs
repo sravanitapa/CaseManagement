@@ -5,5 +5,5 @@ using CaseManagement.Application.Common.Messaging;
 
 namespace CaseManagement.Application.Cases.Commands.CloseCase;
 
-public record CloseCaseCommand(Guid Id, int EvidenceCount) : IRequest<bool>;
+public record CloseCaseCommand(Guid Id) : IRequest<bool>;
 

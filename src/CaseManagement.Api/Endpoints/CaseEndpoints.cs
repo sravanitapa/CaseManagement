@@ -52,11 +52,10 @@ public static class CaseEndpoints
             return updated ? Results.NoContent() : Results.NotFound();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
-        group.MapPost("/{id:guid}/CloseCaseAsync", async (Guid id, CloseCaseRequest request, ISender mediator) =>
+        group.MapPost("/{id:guid}/CloseCaseAsync", async (Guid id, ISender mediator) =>
         {
-            var command = new CloseCaseCommand(id, request.EvidenceCount);
-            var caseEntityStatus = await mediator.Send(command);
-            return caseEntityStatus ? Results.NoContent() : Results.NotFound();
+            var closed = await mediator.Send(new CloseCaseCommand(id));
+            return closed ? Results.NoContent() : Results.NotFound();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         group.MapDelete("/{id:guid}", async (Guid id, ISender mediator) =>

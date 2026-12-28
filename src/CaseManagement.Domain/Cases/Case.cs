@@ -73,17 +73,16 @@ public sealed class Case : Entity
         CaseStatus = CaseStatus.InProgress;
     }
 
-    public void CloseCase(int evidenceCount)
+    public void CloseCase()
     {
         if (CaseStatus == CaseStatus.Closed)
         {
             throw new DomainException("Case is already closed.");
         }
-        if (evidenceCount <= 0)
+        if (EvidenceCount <= 0)
         {
             throw new DomainException("Cannot close a case without evidence");
         }
-        EvidenceCount = evidenceCount;
         CaseStatus = CaseStatus.Closed;
     }
 
@@ -124,6 +123,7 @@ public sealed class Case : Entity
         var item = new EvidenceItem(Id, description.Trim(), evidenceType,
             collectedBy.Trim(), collectedAtUtc);
         _evidenceItems.Add(item);
+        EvidenceCount++;
         return item;
     }
 

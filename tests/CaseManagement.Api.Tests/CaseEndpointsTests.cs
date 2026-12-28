@@ -73,15 +73,29 @@ public class CaseEndpointsTests : IClassFixture<CaseManagementApiFactory>
     }
 
     [Fact]
-    public async Task CloseCase_WithValidEvidenceCount_ReturnsNoContent()
+    public async Task CloseCase_WithEvidence_ReturnsNoContent()
+    {
+        await AuthenticateAsAdminAsync();
+        var created = await _client.PostAsJsonAsync("/cases", NewCase());
+        var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
+        await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/evidence",
+            new AddEvidenceRequest("Laptop from office 4", EvidenceType.Digital, DateTimeOffset.UtcNow.AddHours(-2)));
+
+        var response = await _client.PostAsync($"/cases/{caseResponse.Id}/CloseCaseAsync", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CloseCase_WithoutEvidence_ReturnsBadRequest()
     {
         await AuthenticateAsAdminAsync();
         var created = await _client.PostAsJsonAsync("/cases", NewCase());
         var caseResponse = await created.Content.ReadFromJsonAsync<CaseResponse>();
 
-        var response = await _client.PostAsJsonAsync($"/cases/{caseResponse!.Id}/CloseCaseAsync", new CloseCaseRequest(2));
+        var response = await _client.PostAsync($"/cases/{caseResponse!.Id}/CloseCaseAsync", null);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -89,7 +103,7 @@ public class CaseEndpointsTests : IClassFixture<CaseManagementApiFactory>
     {
         await AuthenticateAsAdminAsync();
 
-        var response = await _client.PostAsJsonAsync($"/cases/{Guid.NewGuid()}/CloseCaseAsync", new CloseCaseRequest(2));
+        var response = await _client.PostAsync($"/cases/{Guid.NewGuid()}/CloseCaseAsync", null);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

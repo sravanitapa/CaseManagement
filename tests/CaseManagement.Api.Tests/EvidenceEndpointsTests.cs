@@ -135,4 +135,33 @@ public class EvidenceEndpointsTests : IClassFixture<CaseManagementApiFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task AddEvidence_ToCloseCase_ReturnsBadRequest()
+    {
+        await AuthenticateAsAdminAsync();
+        var caseId = await CreateCaseAsync();
+        await _client.PostAsJsonAsync($"/cases/{caseId}/evidence", NewEvidence());
+        var close = await _client.PostAsync($"/cases/{caseId}/CloseCaseAsync", null);
+        Assert.Equal(HttpStatusCode.NoContent, close.StatusCode);
+
+        var response = await _client.PostAsJsonAsync($"/cases/{caseId}/evidence", NewEvidence("Evidence that does not exist"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetCase_ShowsEvidenceCountFromAddedEvidence()
+    {
+        await AuthenticateAsAdminAsync();
+        var caseId = await CreateCaseAsync();
+        await _client.PostAsJsonAsync($"/cases/{caseId}/evidence", NewEvidence("First item"));
+        await _client.PostAsJsonAsync($"/cases/{caseId}/evidence", NewEvidence("Second item"));
+
+        var response = await _client.GetAsync($"/cases/{caseId}");
+        var body = await response.Content.ReadFromJsonAsync<CaseResponse>();
+
+        Assert.Equal(2, body!.EvidenceCount);
+    }
+
 }

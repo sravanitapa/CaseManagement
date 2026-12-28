@@ -15,6 +15,9 @@ public class CaseTests
         caseStatus: CaseStatus.Open,
         synopsis: "Investigate the invoice generation process and verify the billing records.");
 
+    private static void AddOneEvidence(Case caseEntity) =>
+        caseEntity.AddEvidence("Hard drive", EvidenceType.Digital, "John Smith", DateTime.UtcNow.AddHours(-1));
+
     [Fact]
     public void Create_WithValidData_SetsTheProperties()
     {
@@ -56,30 +59,36 @@ public class CaseTests
     }
 
     [Fact]
-    public void CloseCase_WithValidEvidenceCount_ShouldCloseCase()
+    public void CloseCase_WithEvidence_ShouldCloseCase()
     {
         var caseEntity = CreateValidCase();
+        AddOneEvidence(caseEntity);
+        AddOneEvidence(caseEntity);
 
-        caseEntity.CloseCase(2);
+        caseEntity.CloseCase();
 
         Assert.Equal(CaseStatus.Closed, caseEntity.CaseStatus);
         Assert.Equal(2, caseEntity.EvidenceCount);
     }
 
     [Fact]
-    public void CloseCase_WithEvidenceCountLessThanAreEqualToZero_ShouldThrow()
+    public void CloseCase_WithoutEvidence_ShouldThrow()
     {
         var caseEntity = CreateValidCase();
-        //caseEntity.CloseCase(0);
-        Assert.Throws<DomainException>(() => caseEntity.CloseCase(0));
+
+        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase());
+
+        Assert.Equal("Cannot close a case without evidence", error.Message);
     }
 
     [Fact]
     public void CloseCase_WhenAlreadyClosed_Throws()
     {
         var caseEntity = CreateValidCase();
-        caseEntity.CloseCase(2);
-        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase(3));
+        AddOneEvidence(caseEntity);
+        caseEntity.CloseCase();
+
+        var error = Assert.Throws<DomainException>(() => caseEntity.CloseCase());
 
         Assert.Equal("Case is already closed.", error.Message);
     }
@@ -144,7 +153,9 @@ public class CaseTests
     public void AddEvidence_ToClosedCase_Throws()
     {
         var caseEntity = CreateValidCase();
-        caseEntity.CloseCase(1);
+        caseEntity.AddEvidence("Hard drive from desk 6", EvidenceType.Digital, "John Smith",
+            DateTime.UtcNow.AddHours(-1));
+        caseEntity.CloseCase();
 
         Assert.Throws<DomainException>(() => caseEntity.AddEvidence("Late item", EvidenceType.Physical,
             "John Smith", DateTime.UtcNow.AddHours(-1)));

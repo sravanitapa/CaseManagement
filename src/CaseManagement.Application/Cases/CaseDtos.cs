@@ -19,8 +19,6 @@ public record UpdateCaseRequest(
     CaseStatus CaseStatus,
     string Synopsis);
 
-public record CloseCaseRequest(int EvidenceCount);
-
 public record CaseResponse(
     Guid Id,
     string Title,
