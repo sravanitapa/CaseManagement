@@ -102,7 +102,10 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
 
 //Accept and return enums as their string names ("Action") instead of numbers.
 builder.Services.ConfigureHttpJsonOptions(options =>
